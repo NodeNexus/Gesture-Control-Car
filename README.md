@@ -1,63 +1,75 @@
-# 🤖 Gesture-Controlled Car (Arduino)
+# Gesture car
 
-## 📌 Overview
-This project uses **Arduino + MPU6050 (accelerometer + gyro)** as a gesture controller.  
-The controller sends movement commands via **RF modules** to another Arduino that drives the car motors using an **L298N motor driver**.
+Tilt your hand and the car follows. Tilt further and it goes faster.
 
-- Tilt forward → Car moves forward  
-- Tilt backward → Car moves backward  
-- Tilt left → Car turns left  
-- Tilt right → Car turns right  
+**[Try it in your browser](https://nodenexus.github.io/Gesture-Control-Car/)**
 
----
+[![Gesture car, shown in its browser demo](https://nodenexus.github.io/Gesture-Control-Car/preview.png)](https://nodenexus.github.io/Gesture-Control-Car/)
 
-## 🛠️ Hardware Required
-- 2 × Arduino Uno/Nano
-- 1 × MPU6050 accelerometer
-- 1 × RF Transmitter + Receiver pair (433MHz)
-- 1 × L298N Motor Driver
-- 4 × DC Motors + Chassis
-- Jumper wires, breadboard, battery pack
+## What it does
 
----
+- Turns the tilt of your hand into a direction and a speed.
+- Stays still while your hand is roughly level.
+- Checks every radio message, so noise on 433 MHz cannot move the car.
+- Stops within half a second when the signal is lost.
 
-## 🔌 Wiring
+## Parts
 
-### Transmitter (Arduino + MPU6050 + RF Transmitter)
-- MPU6050 → Arduino:  
-  - VCC → 5V  
-  - GND → GND  
-  - SDA → A4  
-  - SCL → A5  
-- RF Transmitter:  
-  - Data → D3  
-  - VCC → 5V  
-  - GND → GND  
+- Two Arduino boards (Uno or Nano)
+- MPU6050 motion sensor
+- 433 MHz transmitter and receiver
+- L298N motor driver
+- Two DC gear motors, wheels and a chassis
+- A battery for the hand controller and one for the car
 
-### Receiver (Arduino + RF Receiver + L298N)
-- RF Receiver:  
-  - Data → D2  
-  - VCC → 5V  
-  - GND → GND  
-- L298N:  
-  - IN1 → D4  
-  - IN2 → D5  
-  - IN3 → D6  
-  - IN4 → D7  
-  - Motor outputs → DC motors  
+## Wiring
 
----
+| Part | Pin | Board | Note |
+|---|---|---|---|
+| MPU6050 | SDA | A4 | hand controller |
+| MPU6050 | SCL | A5 | hand controller |
+| 433 MHz transmitter | DATA | D3 | hand controller |
+| 433 MHz receiver | DATA | D2 | car |
+| L298N | IN1 to IN4 | D4 to D7 | car |
+| L298N | ENA, ENB | D9, D10 | car. Remove the two jumpers to get speed control |
 
-## ▶️ Usage
-1. Upload `Transmitter.ino` to the controller Arduino.  
-2. Upload `Receiver.ino` to the car Arduino.  
-3. Power up both Arduinos.  
-4. Tilt the transmitter to drive the car! 🚗  
+The motor battery goes to the L298N. Join its ground to the Arduino ground.
 
----
----
+## Build it
 
-## ✨ Future Improvements
-- Add speed control with tilt angle.  
-- Upgrade to Wi-Fi (ESP8266/ESP32) for longer range.  
-- Add obstacle avoidance sensor.
+1. Upload `Transmitter/Transmitter.ino` to the board on your hand.
+2. Upload `Receiver/Receiver.ino` to the board on the car.
+3. Hold your hand level, switch both on, then tilt. If a wheel turns the wrong way, swap its two wires.
+
+Libraries, from the Arduino Library Manager: MPU6050 1.4.5.
+
+## Settings
+
+At the top of each sketch:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `DEAD_ZONE_DEG` | 20 | Tilt that still counts as level. |
+| `FULL_SPEED_DEG` | 50 | Tilt that gives full speed. |
+| `SIGNAL_LOST_MS` | 500 | The car stops after this long without a message. |
+
+## How it works
+
+Each message is a start marker, a direction, a speed and a checksum, sent at 1200 baud. A message with a wrong checksum is dropped.
+
+## Tested
+
+Both sketches compile for the **Arduino Uno** (arduino:avr 1.8.8), and GitHub compiles them again on every push. `tests/test_link.cpp` sends clean and damaged messages through the receiver code on a computer. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.
+
+```bash
+g++ -std=c++17 tests/test_link.cpp -o test_link && ./test_link
+```
+
+## Good to know
+
+- `link.h` is in both folders because the Arduino IDE needs it there. Keep the copies identical.
+- Two of these cars in one room would obey the same controller.
+
+## Licence
+
+[MIT](LICENSE)

@@ -1,0 +1,33 @@
+name: Compile
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: arduino:avr:uno
+          platforms: |
+            - name: arduino:avr
+              version: 1.8.8
+          libraries: |
+            - name: MPU6050
+              version: 1.4.5
+          sketch-paths: |
+            - Transmitter
+            - Receiver
+
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: g++ -std=c++17 tests/test_link.cpp -o test_link && ./test_link
