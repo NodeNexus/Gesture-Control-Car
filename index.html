@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesture car by Vaishnav Balpande</title>
+<meta name="description" content="Tilt your hand and the car follows. Tilt further and it goes faster.">
+<link rel="canonical" href="https://nodenexus.github.io/Gesture-Control-Car/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gesture car by Vaishnav Balpande">
+<meta property="og:description" content="Tilt your hand and the car follows. Tilt further and it goes faster.">
+<meta property="og:url" content="https://nodenexus.github.io/Gesture-Control-Car/">
+<meta property="og:image" content="https://nodenexus.github.io/Gesture-Control-Car/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..600&amp;family=Google+Sans+Code:wght@400&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top wrap">
+<a class="me" href="https://projectsbyvaish.onrender.com"><img src="favicon.svg" alt="" width="34" height="34"><span>Vaishnav Balpande</span></a>
+<nav aria-label="Main"><a class="pill" href="../NodeNexus/">All projects</a><a class="pill dark" href="https://github.com/NodeNexus/Gesture-Control-Car">GitHub</a></nav>
+</header>
+<main id="main">
+<div class="hero wrap"><h1>Gesture car</h1><p class="lead">Tilt your hand and the car follows. Tilt further and it goes faster.</p><div class="actions"><a class="pill dark" href="https://github.com/NodeNexus/Gesture-Control-Car">See the code</a><a class="pill" href="#build">Build it yourself</a></div></div>
+<section class="demo wrap" id="demo" aria-label="Demo">
+<div class="scene"><div id="stage"></div></div>
+<div class="world"><h2>Try it here</h2><p class="about">A simulation that follows the rules of the sketch. Change what the sensors see.</p><div id="controls"></div><div id="outputs"></div><footer><p class="about">Drag the hand in the small square, or use the arrow keys on it. Switch the radio off while the car is moving.</p><button class="pill" id="pause" type="button">Pause</button></footer></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>What it does</h2></div>
+<div><ul class="lines"><li>Turns the tilt of your hand into a direction and a speed.</li><li>Stays still while your hand is roughly level.</li><li>Checks every radio message, so noise on 433 MHz cannot move the car.</li><li>Stops within half a second when the signal is lost.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Wiring</h2><div><h3>You need</h3><ul><li>Two Arduino boards (Uno or Nano)</li><li>MPU6050 motion sensor</li><li>433 MHz transmitter and receiver</li><li>L298N motor driver</li><li>Two DC gear motors, wheels and a chassis</li><li>A battery for the hand controller and one for the car</li></ul></div></div>
+<div><div class="panel"><table class="wiring"><thead><tr><th scope="col">Part</th><th scope="col">Pin</th><th aria-hidden="true"></th><th scope="col" class="edge">Arduino Uno</th></tr></thead><tbody><tr><th scope="rowgroup" class="partname" rowspan="2">MPU6050</th><td class="pinname">SDA<small>hand controller</small></td><td class="wire" aria-hidden="true" style="--wire:#c8553d"></td><td class="edge">A4</td></tr><tr><td class="pinname">SCL<small>hand controller</small></td><td class="wire" aria-hidden="true" style="--wire:#d39a2c"></td><td class="edge">A5</td></tr><tr class="group"><th scope="rowgroup" class="partname" rowspan="1">433 MHz transmitter</th><td class="pinname">DATA<small>hand controller</small></td><td class="wire" aria-hidden="true" style="--wire:#4f8a5b"></td><td class="edge">D3</td></tr><tr class="group"><th scope="rowgroup" class="partname" rowspan="1">433 MHz receiver</th><td class="pinname">DATA<small>car</small></td><td class="wire" aria-hidden="true" style="--wire:#4877a8"></td><td class="edge">D2</td></tr><tr class="group"><th scope="rowgroup" class="partname" rowspan="2">L298N</th><td class="pinname">IN1 to IN4<small>car</small></td><td class="wire" aria-hidden="true" style="--wire:#8a68ae"></td><td class="edge">D4 to D7</td></tr><tr><td class="pinname">ENA, ENB<small>car. Remove the two jumpers to get speed control</small></td><td class="wire" aria-hidden="true" style="--wire:#7d828a"></td><td class="edge">D9, D10</td></tr></tbody></table></div><div class="text" style="margin-top:28px"><p>The motor battery goes to the L298N. Join its ground to the Arduino ground.</p></div></div>
+</section>
+<section class="part wrap" id="build">
+<div class="side"><h2>Build it</h2><div><h3>Libraries</h3><ul><li>MPU6050 1.4.5</li></ul></div></div>
+<div><ol class="steps"><li><div>Upload <code>Transmitter/Transmitter.ino</code> to the board on your hand.</div></li><li><div>Upload <code>Receiver/Receiver.ino</code> to the board on the car.</div></li><li><div>Hold your hand level, switch both on, then tilt. If a wheel turns the wrong way, swap its two wires.</div></li></ol></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>How it works</h2></div>
+<div><div class="text"><p>Each message is a start marker, a direction, a speed and a checksum, sent at 1200 baud. A message with a wrong checksum is dropped.</p></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Settings</h2></div>
+<div><div class="panel"><table class="data" role="table"><thead><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">What it does</th></tr></thead><tbody><tr role="row"><td role="cell"><code>DEAD_ZONE_DEG</code></td><td role="cell">20</td><td role="cell">Tilt that still counts as level.</td></tr><tr role="row"><td role="cell"><code>FULL_SPEED_DEG</code></td><td role="cell">50</td><td role="cell">Tilt that gives full speed.</td></tr><tr role="row"><td role="cell"><code>SIGNAL_LOST_MS</code></td><td role="cell">500</td><td role="cell">The car stops after this long without a message.</td></tr></tbody></table></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Good to know</h2></div>
+<div><ul class="lines"><li><code>link.h</code> is in both folders because the Arduino IDE needs it there. Keep the copies identical.</li><li>Two of these cars in one room would obey the same controller.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Tested</h2></div>
+<div><div class="text"><p>Both sketches compile for the <strong>Arduino Uno</strong> (arduino:avr 1.8.8), and GitHub compiles them again on every push. <code>tests/test_link.cpp</code> sends clean and damaged messages through the receiver code on a computer. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.</p></div><pre tabindex="0"><code>g++ -std=c++17 tests/test_link.cpp -o test_link &amp;&amp; ./test_link</code></pre></div>
+</section>
+</main>
+<footer class="end wrap">
+<a class="next" href="../LineFollower/"><span>Next project</span><b>Line follower</b></a>
+<p class="base"><a href="https://projectsbyvaish.onrender.com">Portfolio</a><a href="../NodeNexus/">All projects</a><a href="https://github.com/NodeNexus">GitHub</a></p>
+</footer>
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('shot');</script>
+<script type="module">import sim from './sims/gesture.js'; import { run } from './kit.js'; run(sim);</script>
+</body>
+</html>
